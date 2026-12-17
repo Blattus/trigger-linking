@@ -1,0 +1,46 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "blattus.trigger-linking",
+	"name": "Trigger Linking",
+	"version": "v1.0.0",
+	"developer": "Blattus",
+	"description": "Connect triggers with targets using mouse!",
+	"dependencies": {
+		"geode.node-ids": ">=v1.23.3"
+	},
+    "resources": {
+        "files": [
+            "resources/lock_01.ogg",
+			"resources/unlock_01.ogg"
+        ]
+    },
+	"tags": [
+		"editor",
+		"offline",
+		"utility"
+	],
+	"settings": {
+		"linking-title":{
+			"type": "title",
+			"name": "Selection Settings"
+		},
+		"linking-nextFree":{
+			"type": "bool",
+			"name": "Auto Next Free",
+			"description": "Automatically uses <cg>next free</c> <cj>group</c> for <cy>trigger</c> and <cy>target<cy> when leaving <cr>target group at 0</c>.",
+			"default": true
+		},
+		"linking-selectGroups":{
+			"type": "bool",
+			"name": "Select Objects in Group",
+			"description": "Selects <cg>groups</c> as <cj>multiple objects</c> when leaving <cr>target group at 0</c> and hovering over a member.\n <cg>Scroll</c> to <cj>cycle</c> through them.",
+			"default": true
+		}
+	}
+}
