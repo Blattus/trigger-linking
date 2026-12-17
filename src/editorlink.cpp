@@ -1,17 +1,10 @@
 #include <Geode/Geode.hpp>
 
-
-
 using namespace geode::prelude;
 
-
-
 namespace ModState{
-
-bool isBinding = false;
-
+	bool isBinding = false;
 }
-
 
 
 class BindLineDrawer : public CCNode{
@@ -63,12 +56,16 @@ public:
         this->addChild(drawNode,999);
         this->scheduleUpdate();
 
+		log::info("BindLineDrawer successfully initialized");
+
         return true;
     }
 
 
 
     void update(float dt){
+		log::info("update!");
+
 		auto editor = LevelEditorLayer::get();
 
 		drawNode->clear();
@@ -193,29 +190,44 @@ public:
 	}
 
     bool finishSpawn(){
-		auto editor = LevelEditorLayer::get();
-		auto end = editor->m_objectLayer->convertToNodeSpace(geode::cocos::getMousePos());
+		log::info("BindLineDrawer finish functionn called");
+		auto *editor = LevelEditorLayer::get();
+		if (curTargetObjects.empty()){ // cancelled
+			log::info("Connection cancelled");
+			this->removeFromParent();
+			return true;
+		}
+		log::info("editor pointer created successfully");
+		auto *singleTarget = typeinfo_cast<GameObject*>(curTargetObjects.front());
+		if (singleTarget == nullptr) {
+			log::info("target is empty; connection cancelled");
+			this->removeFromParent();
+			return true;
+		}
+		log::info("singleTarget pointer initialized successfully");
 		if (bindMode != EXISTING_GROUP){
-			auto *target = editor->objectAtPosition(end);
-
-			if (target != nullptr){
-				auto *effectObj = typeinfo_cast<EffectGameObject*>(target);
-				auto *startEffectObj = typeinfo_cast<EffectGameObject*>(startObj);
-				if (effectObj != nullptr){
-					effectObj->m_isSpawnTriggered = true;
-					effectObj->m_isMultiTriggered = true;
-				}
-				if(bindMode == NEXT_FREE && Mod::get()->getSettingValue<bool>("linking-nextFree")){
-					std::unordered_set<int> usedGroups;
-					targetGroup = editor->getNextFreeGroupID(usedGroups);
-					startEffectObj->setTargetID(targetGroup);
-					editor->updateObjectLabel(startEffectObj);
-				}
-				target->addToGroup(targetGroup);
-				target->deselectObject();
+			log::info("Using not Existing Group branch");
+			auto *effectObj = typeinfo_cast<EffectGameObject*>(singleTarget);
+			auto *startEffectObj = typeinfo_cast<EffectGameObject*>(startObj);
+			if (effectObj != nullptr){
+				effectObj->m_isSpawnTriggered = true;
+				effectObj->m_isMultiTriggered = true;
 			}
+			log::info("effectObj initialized successfully");
+			if(bindMode == NEXT_FREE && Mod::get()->getSettingValue<bool>("linking-nextFree")){
+				log::info("BindMode is NEXT_FREE");
+				std::unordered_set<int> usedGroups;
+				targetGroup = editor->getNextFreeGroupID(usedGroups);
+				startEffectObj->setTargetID(targetGroup);
+				editor->updateObjectLabel(startEffectObj);
+			}
+			log::info("finished, just adding singletarget to the group and deselecting");
+			singleTarget->addToGroup(targetGroup);
+			singleTarget->deselectObject();
 		}
 		else{
+			log::info("using Existing Group branch");
+			startObj->addToGroup(singleTarget->getGroupID(0));
 			for (auto *target : curTargetObjects){
 				auto *effectObj = typeinfo_cast<EffectGameObject*>(target);
 				if (effectObj != nullptr){
@@ -229,7 +241,7 @@ public:
 			}
 		}
 
-
+		log::info("removing from parent...");
 		this->removeFromParent();
 		return true;
     }
